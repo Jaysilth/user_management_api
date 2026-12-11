@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: rbac-user-management
+  datasource:
+    url: jdbc:h2:mem:rbacdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    try-it-out-enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dGhpcy1pcy1hLXZlcnktc2VjdXJlLTI1Ni1iaXQtc2VjcmV0LWtleS1mb3ItcmJhYy1hcGktZGVtbw==}
+    expiration-ms: 86400000
+
+logging:
+  level:
+    org.springframework.security: INFO

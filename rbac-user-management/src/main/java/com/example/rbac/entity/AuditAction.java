@@ -1,0 +1,9 @@
+package com.example.rbac.entity;
+
+public enum AuditAction {
+    ROLES_ASSIGNED,
+    DIRECT_PERMISSION_GRANTED,
+    DIRECT_PERMISSION_REVOKED,
+    DIRECT_PERMISSION_EXPIRED,
+    DIRECT_PERMISSIONS_REPLACED
+}
