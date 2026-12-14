@@ -18,3 +18,7 @@ target/
 Thumbs.db
 .env
 *.local
+application.yml
+
+
+
