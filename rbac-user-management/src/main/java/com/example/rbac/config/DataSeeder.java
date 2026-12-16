@@ -25,10 +25,10 @@ public class DataSeeder implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(
-        PermissionRepository permissionRepository,
-        RoleRepository roleRepository,
-        UserRepository userRepository,
-        PasswordEncoder passwordEncoder
+            PermissionRepository permissionRepository,
+            RoleRepository roleRepository,
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder
     ) {
         this.permissionRepository = permissionRepository;
         this.roleRepository = roleRepository;
@@ -53,17 +53,31 @@ public class DataSeeder implements CommandLineRunner {
         perms.put("roles:manage",     savePerm("roles:manage", "roles", "manage", "Create/edit roles, permissions, and hierarchy"));
         perms.put("ceo_room:enter",   savePerm("ceo_room:enter", "ceo_room", "enter", "Restricted permission to enter the CEO's room"));
 
-        Role viewer = new Role("viewer", "Viewer", "Read-only access to users and roles", true);
-        viewer.setPermissions(Set.of(perms.get("users:read"), perms.get("roles:read")));
+        // Member: personal self-service view ("My profile") only
+        Role member = new Role("member", "Member", "Personal profile and active grants self-service view", true);
+        member.setPermissions(Set.of());
+        member = roleRepository.save(member);
+
+        // Viewer: read-only directory browsing without mutation or role management privileges
+        Role viewer = new Role("viewer", "Viewer", "Read-only access to browse users without changing records", true);
+        viewer.setPermissions(Set.of(perms.get("users:read")));
         viewer = roleRepository.save(viewer);
 
-        Role userManager = new Role("user_manager", "User Manager", "Manages users and assigns roles/permissions", true);
-        userManager.setPermissions(Set.of(perms.get("users:create"), perms.get("users:update"), perms.get("roles:assign")));
+        // User Manager: creates and updates user accounts (inherits users:read from viewer);
+        // roles:read and roles:assign are intentionally omitted under least privilege
+        Role userManager = new Role("user_manager", "User Manager", "Creates and updates user accounts", true);
+        userManager.setPermissions(Set.of(
+                perms.get("users:create"),
+                perms.get("users:update")
+        ));
         userManager.setParentRoles(Set.of(viewer));
         userManager = roleRepository.save(userManager);
 
         Role admin = new Role("admin", "Administrator", "Full administrative privileges including CEO room access", true);
-        admin.setPermissions(Set.of(perms.get("users:delete"), perms.get("roles:manage"), perms.get("ceo_room:enter")));
+        admin.setPermissions(Set.of(perms.get("users:delete"),
+                perms.get("roles:manage"),
+                perms.get("roles:read"),
+                perms.get("roles:assign")));
         admin.setParentRoles(Set.of(userManager));
         admin = roleRepository.save(admin);
 
@@ -79,8 +93,8 @@ public class DataSeeder implements CommandLineRunner {
         carol.setRoles(Set.of(viewer));
         userRepository.save(carol);
 
-        User dana = new User("receptionist@example.com", "Dana Receptionist", passwordEncoder.encode("Reception123!"), UserStatus.ACTIVE);
-        dana.setRoles(Set.of(viewer));
+        User dana = new User("member@example.com", "Dana Member", passwordEncoder.encode("Member123!"), UserStatus.ACTIVE);
+        dana.setRoles(Set.of(member));
         userRepository.save(dana);
     }
 

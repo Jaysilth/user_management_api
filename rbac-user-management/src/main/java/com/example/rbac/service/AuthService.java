@@ -59,7 +59,9 @@ public class AuthService {
                 UserStatus.ACTIVE
         );
 
-        roleRepository.findBySlug("viewer").ifPresent(viewerRole -> user.setRoles(Set.of(viewerRole)));
+        roleRepository.findBySlug("member")
+                .or(() -> roleRepository.findBySlug("viewer"))
+                .ifPresent(defaultRole -> user.setRoles(Set.of(defaultRole)));
         User saved = userRepository.save(user);
 
         return buildAuthResponse(saved);
